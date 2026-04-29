@@ -36,7 +36,6 @@ h1{
   padding:20px;
   border-radius:18px;
   box-shadow:0 10px 25px rgba(0,0,0,0.25);
-  backdrop-filter: blur(8px);
 }
 
 .label{
@@ -46,7 +45,7 @@ h1{
 }
 
 .value{
-  font-size:30px;
+  font-size:28px;
   font-weight:bold;
 }
 
@@ -54,13 +53,20 @@ h1{
   margin-top:25px;
   padding:18px;
   border-radius:14px;
-  font-size:20px;
   text-align:center;
+  font-size:22px;
   font-weight:bold;
 }
 
 .good{ background:#16a34a; }
 .warn{ background:#dc2626; }
+
+.predict{
+  margin-top:20px;
+  background:#1e40af;
+  padding:18px;
+  border-radius:14px;
+}
 
 .footer{
   margin-top:20px;
@@ -72,61 +78,81 @@ h1{
 
 <body>
 
-<h1>☀️ Solar Panel Smart Dashboard</h1>
+<h1>☀️ Smart Solar Dashboard</h1>
 
 <div class="grid">
-  <div class="card">
-    <div class="label">⚡ Energy Output</div>
-    <div class="value" id="energy">--</div>
-  </div>
 
-  <div class="card">
-    <div class="label">☀️ Sunlight</div>
-    <div class="value" id="sunlight">--</div>
-  </div>
+<div class="card">
+<div class="label">⚡ Energy</div>
+<div class="value" id="energy">--</div>
+</div>
 
-  <div class="card">
-    <div class="label">🌡️ Temperature</div>
-    <div class="value" id="temp">--</div>
-  </div>
+<div class="card">
+<div class="label">☀️ Sunlight</div>
+<div class="value" id="sunlight">--</div>
+</div>
 
-  <div class="card">
-    <div class="label">🧹 Dust Level</div>
-    <div class="value" id="dust">--</div>
-  </div>
+<div class="card">
+<div class="label">🌡 Temperature</div>
+<div class="value" id="temp">--</div>
+</div>
+
+<div class="card">
+<div class="label">🧹 Dust</div>
+<div class="value" id="dust">--</div>
+</div>
+
+<div class="card">
+<div class="label">📈 Efficiency</div>
+<div class="value" id="efficiency">--</div>
+</div>
+
 </div>
 
 <div class="status good" id="status">
-System Healthy ✅
+System Healthy
+</div>
+
+<div class="predict" id="prediction">
+Prediction loading...
 </div>
 
 <div class="footer">
-Live Monitoring • Updates every 2 seconds
+Live Updates Every 2 Seconds
 </div>
 
 <script>
 async function loadData(){
+
   const res = await fetch('/latest');
   const data = await res.json();
 
   if(data.length > 0){
+
     const last = data[data.length - 1];
 
     document.getElementById("energy").innerText = last.energy;
     document.getElementById("sunlight").innerText = last.sunlight;
     document.getElementById("temp").innerText = last.temp + "°C";
     document.getElementById("dust").innerText = last.dust;
+    document.getElementById("efficiency").innerText = last.efficiency + "%";
 
-    let status = document.getElementById("status");
+    const statusBox = document.getElementById("status");
+    statusBox.innerText = last.status;
 
-    if(last.temp > 45 || last.dust > 100){
-      status.className = "status warn";
-      status.innerText = "Maintenance Required ⚠️";
-    }else{
-      status.className = "status good";
-      status.innerText = "System Healthy ✅";
+    if(last.status === "Healthy"){
+      statusBox.className = "status good";
+    } else {
+      statusBox.className = "status warn";
     }
   }
+
+  const predRes = await fetch('/prediction');
+  const pred = await predRes.json();
+
+  document.getElementById("prediction").innerText =
+    "🤖 Prediction: " + pred.prediction +
+    " | Recommendation: " + pred.recommendation;
 }
 
 loadData();
