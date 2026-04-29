@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Dashboard</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#0f172a,#1e293b);
+  color:white;
+  padding:30px;
+}
+
+h1{
+  text-align:center;
+  margin-bottom:25px;
+  color:#facc15;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:rgba(255,255,255,0.08);
+  padding:20px;
+  border-radius:18px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.25);
+  backdrop-filter: blur(8px);
+}
+
+.label{
+  font-size:14px;
+  color:#cbd5e1;
+  margin-bottom:10px;
+}
+
+.value{
+  font-size:30px;
+  font-weight:bold;
+}
+
+.status{
+  margin-top:25px;
+  padding:18px;
+  border-radius:14px;
+  font-size:20px;
+  text-align:center;
+  font-weight:bold;
+}
+
+.good{ background:#16a34a; }
+.warn{ background:#dc2626; }
+
+.footer{
+  margin-top:20px;
+  text-align:center;
+  color:#94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<h1>☀️ Solar Panel Smart Dashboard</h1>
+
+<div class="grid">
+  <div class="card">
+    <div class="label">⚡ Energy Output</div>
+    <div class="value" id="energy">--</div>
+  </div>
+
+  <div class="card">
+    <div class="label">☀️ Sunlight</div>
+    <div class="value" id="sunlight">--</div>
+  </div>
+
+  <div class="card">
+    <div class="label">🌡️ Temperature</div>
+    <div class="value" id="temp">--</div>
+  </div>
+
+  <div class="card">
+    <div class="label">🧹 Dust Level</div>
+    <div class="value" id="dust">--</div>
+  </div>
+</div>
+
+<div class="status good" id="status">
+System Healthy ✅
+</div>
+
+<div class="footer">
+Live Monitoring • Updates every 2 seconds
+</div>
+
+<script>
+async function loadData(){
+  const res = await fetch('/latest');
+  const data = await res.json();
+
+  if(data.length > 0){
+    const last = data[data.length - 1];
+
+    document.getElementById("energy").innerText = last.energy;
+    document.getElementById("sunlight").innerText = last.sunlight;
+    document.getElementById("temp").innerText = last.temp + "°C";
+    document.getElementById("dust").innerText = last.dust;
+
+    let status = document.getElementById("status");
+
+    if(last.temp > 45 || last.dust > 100){
+      status.className = "status warn";
+      status.innerText = "Maintenance Required ⚠️";
+    }else{
+      status.className = "status good";
+      status.innerText = "System Healthy ✅";
+    }
+  }
+}
+
+loadData();
+setInterval(loadData,2000);
+</script>
+
+</body>
+</html>
